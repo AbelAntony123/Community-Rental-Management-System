@@ -1,0 +1,64 @@
+CREATE DATABASE IF NOT EXISTS neighborlink_db;
+USE neighborlink_db;
+
+-- 1. Create SOCIETY table
+CREATE TABLE SOCIETY (
+    soc_id INT PRIMARY KEY AUTO_INCREMENT,
+    soc_name VARCHAR(255) NOT NULL,
+    city VARCHAR(100) NOT NULL,
+    address TEXT
+);
+
+-- 2. Create USERS table
+CREATE TABLE USERS (
+    user_id INT PRIMARY KEY AUTO_INCREMENT,
+    soc_id INT NOT NULL,
+    username VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    flat_no VARCHAR(20) NOT NULL,
+    trust_score DECIMAL(3,2) DEFAULT 5.00,
+    FOREIGN KEY (soc_id) REFERENCES SOCIETY(soc_id)
+);
+
+-- 3. Create LISTINGS table
+CREATE TABLE LISTINGS (
+    listing_id INT PRIMARY KEY AUTO_INCREMENT,
+    owner_id INT NOT NULL,
+    title VARCHAR(100) NOT NULL,
+    description TEXT,
+    price_per_day DECIMAL(10,2) NOT NULL,
+    item_value DECIMAL(10,2),
+    FOREIGN KEY (owner_id) REFERENCES USERS(user_id)
+);
+
+-- 4. Create RENTALS table
+CREATE TABLE RENTALS (
+    rental_id INT PRIMARY KEY AUTO_INCREMENT,
+    listing_id INT NOT NULL,
+    renter_id INT NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    status ENUM('PENDING','ACTIVE','COMPLETED','CANCELLED') DEFAULT 'PENDING',
+    FOREIGN KEY (listing_id) REFERENCES LISTINGS(listing_id),
+    FOREIGN KEY (renter_id) REFERENCES USERS(user_id)
+);
+
+-- 5. Create INSURANCE table
+CREATE TABLE INSURANCE (
+    policy_id INT PRIMARY KEY AUTO_INCREMENT,
+    rental_id INT UNIQUE NOT NULL,
+    premium_amt DECIMAL(10,2) NOT NULL,
+    coverage_limit DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (rental_id) REFERENCES RENTALS(rental_id)
+);
+
+-- 6. Create REVIEWS table
+CREATE TABLE REVIEWS (
+    review_id INT PRIMARY KEY AUTO_INCREMENT,
+    rental_id INT UNIQUE NOT NULL,
+    reviewer_id INT NOT NULL,
+    rating INT CHECK (rating BETWEEN 1 AND 5),
+    review_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (rental_id) REFERENCES RENTALS(rental_id),
+    FOREIGN KEY (reviewer_id) REFERENCES USERS(user_id)
+);
